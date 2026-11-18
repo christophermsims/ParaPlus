@@ -116,7 +116,7 @@ namespace ParaPlus.Business.Presentations
 
             _reporter("Parsing Quarterly 1 Pager Report");
 
-            var details = _onePagerFileProcessor.ProcessFile(_quarterlyOnePagerFile).ToList();
+            var details = _onePagerFileProcessor.ProcessFile(_quarterlyOnePagerFile).OrderBy(d => d.Product).ToList();
             if (!details.Any())
             {
                 _reporter("No details found in the input file. Aborting presentation generation.");
@@ -151,9 +151,9 @@ namespace ParaPlus.Business.Presentations
 
             foreach(var detail in details)
             {
-                if (!currentProduct.Equals(detail.DesignatedProduct))
+                if (!currentProduct.Equals(detail.Product))
                 {
-                    currentProduct = detail.DesignatedProduct;
+                    currentProduct = detail.Product;
                     sectionSlide.Shape("SectionTitle").TextBox!.SetText(currentProduct);
                     sectionSlide.Shape("SectionTitle").SetFontSize(24);
                     quarterlyPresentation.Slides.Add(sectionSlide);
@@ -175,11 +175,11 @@ namespace ParaPlus.Business.Presentations
                 detailSlide.Shape("References").TextBox!.SetText(referenceBox.ToString());
                 detailSlide.Shape("References").SetFontSize(9);
 
-                StringBuilder prodcutBox = new();
-                prodcutBox.AppendLine($"Product: {detail.DesignatedProduct}");
-                prodcutBox.Append($"Technology: {detail.Technology}");
+                StringBuilder productBox = new();
+                productBox.AppendLine($"Product: {detail.Product}");
+                productBox.Append($"Technology: {detail.Technology}");
 
-                detailSlide.Shape("Products").TextBox!.SetText(prodcutBox.ToString());
+                detailSlide.Shape("Products").TextBox!.SetText(productBox.ToString());
                 detailSlide.Shape("Products").SetFontSize(9);
 
                 detailSlide.Shape("UseCase_Text").TextBox!.SetText(detail.IllustrativeUseCase);
@@ -189,6 +189,11 @@ namespace ParaPlus.Business.Presentations
                 detailSlide.Shape("SubjectMatter_Text").TextBox!.SetText(detail.GeneralSubjectMatter);
                 detailSlide.Shape("SubjectMatter_Text").SetFontSize(8);
                 detailSlide.Shape("SubjectMatter_Text").SetFontColor("000000");
+
+                if(!String.IsNullOrEmpty(detail.ContentDownloadUrl)){
+                    string tempImageFile = DownloadImage(detail.ContentDownloadUrl, Path.GetTempFileName() + ".png");
+                    detailSlide.Shape("Image").Picture!.Image!.Update(File.OpenRead(tempImageFile));
+                }
 
                 quarterlyPresentation.Slides.Add(detailSlide);
             }
@@ -389,6 +394,17 @@ namespace ParaPlus.Business.Presentations
                 return (year, quarter);
             }
             return (0, 0); // Fallback for invalid format
+        }
+
+        private string DownloadImage(string imageUrl, string savePath)
+        {
+            _reporter("Downloading image from URL: " + imageUrl);
+            using HttpClient client = new();
+            using Stream webStream = client.GetStreamAsync(imageUrl).Result;
+            _reporter("Saving image to: " + savePath);
+            using FileStream fileStream = new(savePath, FileMode.Create, FileAccess.Write, FileShare.None);
+            webStream.CopyTo(fileStream);
+            return savePath;
         }
     }
 }

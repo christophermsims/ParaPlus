@@ -5,7 +5,7 @@ using ParaPlus.Business.Model;
 using ParaPlus.Business.Presentations;
 using ParaPlus.Console.Jobs;
 
-IJob job1 = new IssuedInventorAwardsJob();
+IJob job1 = new DownloadImageJob();
 
 
 job1.ExecuteJob();

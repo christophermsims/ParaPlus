@@ -15,13 +15,11 @@ namespace ParaPlus.Business.FileProcessing
                  && headerList.Contains("Title")
                  && headerList.Contains("General Subject Matter")
                  && headerList.Contains("Illustrative Use Case")
-                 && headerList.Contains("Front Page Image")
                  && headerList.Contains("Filing Date")
-                 && headerList.Contains("Product")
-                 && headerList.Contains("Technology")
                  && headerList.Contains("All Inventors")
-                 && headerList.Contains("Designated Product")
-                 && headerList.Contains("Filing Date Fiscal Quarter"))
+                 && headerList.Contains("Filing Date Fiscal Quarter")
+                 && headerList.Contains("All Categories")
+                 && headerList.Contains("Content Download URL"))
                 {
                     result = true;
                 }
