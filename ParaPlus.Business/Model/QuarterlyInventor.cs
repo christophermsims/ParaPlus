@@ -15,11 +15,6 @@ namespace ParaPlus.Business.Model
             EmployeeId = row.GetValueOrDefault("Party: Contact Unique Employee ID Lookup", string.Empty);
             Name = row.GetValueOrDefault("Party: Party Name", string.Empty);
 
-            if (Name.Contains('('))
-            {
-                Name = Name[..Name.IndexOf('(')].Trim();
-            }
-
             OfficeLocation = row.GetValueOrDefault("Party: Contact Office Location Lookup", string.Empty);
 
             string patentNumber = row.GetValueOrDefault("Patent Number", string.Empty);

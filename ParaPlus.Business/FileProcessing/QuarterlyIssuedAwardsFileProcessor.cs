@@ -39,13 +39,22 @@ namespace ParaPlus.Business.Model
                         }
                     }
 
+                    string inventorEmpId = fieldData.GetValueOrDefault("Party: Contact Unique Employee ID Lookup", string.Empty);
                     string inventorName = fieldData.GetValueOrDefault("Party: Party Name", string.Empty);
-                    if (inventorName.Contains('('))
-                    {
-                        inventorName = inventorName[..inventorName.IndexOf('(')].Trim();
-                    }
 
-                    if (quarterlyInventors.Any(i => i.Name == inventorName))
+                    if (!string.IsNullOrEmpty(inventorEmpId))
+                    {
+                        if (quarterlyInventors.Any(i => i.EmployeeId == inventorEmpId))
+                        {
+                            var inventor = quarterlyInventors.First(i => i.EmployeeId == inventorEmpId);
+                            inventor.AddCube(fieldData);
+                        }
+                        else
+                        {
+                            quarterlyInventors.Add(new QuarterlyInventor(fieldData));
+                        }
+                    }
+                    else if (quarterlyInventors.Any(i => i.Name == inventorName))
                     {
                         var inventor = quarterlyInventors.First(i => i.Name == inventorName);
                         inventor.AddCube(fieldData);
