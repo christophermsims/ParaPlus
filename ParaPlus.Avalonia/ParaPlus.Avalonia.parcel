@@ -13,10 +13,11 @@
         }
     },
     "LinuxSettings": {
-        "CreateBinSymlink": "True"
+        "CreateBinSymlink": "True",
+        "AppIcon": "paraplus-icon.png"
     },
     "Win32Settings": {
-        "InstallerIcon": "paraplus-icon.png",
+        "InstallerIcon": "Assets/paraplus.ico",
         "IncludeUninstaller": "True"
     },
     "MacOsSettings": {
@@ -28,7 +29,7 @@
             "Documents": "This application needs access to your Documents folder to save and open files.",
             "Downloads": "This application needs access to your Downloads folder to save and open files."
         },
-        "AppIcon": "paraplus-icon.png",
+        "AppIcon": "paraplus-icon.icns",
         "DmgBackground": "paraplus-dmg.tif",
         "SigningCredentialsType": "P12Certificate",
         "SigningP12Certificate": "../Certificate/parcel_ready_cert.p12",

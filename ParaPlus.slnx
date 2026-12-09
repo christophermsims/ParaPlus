@@ -2,4 +2,5 @@
   <Project Path="ParaPlus.Business/ParaPlus.Business.csproj" />
   <Project Path="ParaPlus.Avalonia/ParaPlus.Avalonia.csproj" />
   <Project Path="ParaPlus.Console/ParaPlus.Console.csproj" />
+  <Project Path="ParaPlus.Business.Tests/ParaPlus.Business.Tests.csproj" />
 </Solution>

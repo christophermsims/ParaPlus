@@ -10,6 +10,8 @@ namespace ParaPlus.Windows
 		public frmQuarterlyOnePagers()
 		{
 			InitializeComponent();
+			Icon = Program.AppIcon;
+			ReportTheme.Apply(this, btnGeneratePresentation);
 
 			txtTemplateFileName.Text = $"{Directory.GetCurrentDirectory()}\\Templates\\QuarterlyPatentApplications_Template.pptx";
 

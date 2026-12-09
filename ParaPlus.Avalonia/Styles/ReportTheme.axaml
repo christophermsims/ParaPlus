@@ -1,0 +1,155 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Styles.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="ReportCanvas" Color="#F8FAFC" />
+          <SolidColorBrush x:Key="ReportSurface" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ReportBorder" Color="#DDE5F0" />
+          <SolidColorBrush x:Key="ReportInk" Color="#101C32" />
+          <SolidColorBrush x:Key="ReportMuted" Color="#526581" />
+          <SolidColorBrush x:Key="ReportBlue" Color="#0B5CFF" />
+          <SolidColorBrush x:Key="ReportBlueWash" Color="#EAF2FF" />
+          <SolidColorBrush x:Key="ReportDisabledSurface" Color="#E6EDFA" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="ReportCanvas" Color="#101928" />
+          <SolidColorBrush x:Key="ReportSurface" Color="#17243A" />
+          <SolidColorBrush x:Key="ReportBorder" Color="#2F4160" />
+          <SolidColorBrush x:Key="ReportInk" Color="#F0F5FE" />
+          <SolidColorBrush x:Key="ReportMuted" Color="#ADBBD2" />
+          <SolidColorBrush x:Key="ReportBlue" Color="#86B5FF" />
+          <SolidColorBrush x:Key="ReportBlueWash" Color="#21375A" />
+          <SolidColorBrush x:Key="ReportDisabledSurface" Color="#22344D" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+      <SolidColorBrush x:Key="ReportNavy" Color="#080F35" />
+      <FontFamily x:Key="ReportFont">avares://Avalonia.Fonts.Inter/Assets#Inter</FontFamily>
+      <StreamGeometry x:Key="ReportDocumentIcon">M 5,2 H 14 L 20,8 V 22 H 5 Z M 13,4 V 9 H 18 L 13,4 Z M 8,12 V 13 H 17 V 12 Z M 8,16 V 17 H 17 V 16 Z</StreamGeometry>
+      <StreamGeometry x:Key="ReportAwardIcon">M 12,2 A 7,7 0 1 0 12,16 A 7,7 0 1 0 12,2 Z M 12,5 L 13,8 L 16,8 L 14,10 L 15,13 L 12,11 L 9,13 L 10,10 L 8,8 L 11,8 Z M 8,16 L 6,22 L 10,20 L 12,22 L 12,17 Z M 16,16 L 18,22 L 14,20 L 12,22 L 12,17 Z</StreamGeometry>
+    </ResourceDictionary>
+  </Styles.Resources>
+
+  <Style Selector="Window">
+    <Setter Property="Icon" Value="avares://ParaPlus.Avalonia/Assets/paraplus.ico" />
+    <Setter Property="Background" Value="{DynamicResource ReportCanvas}" />
+    <Setter Property="Foreground" Value="{DynamicResource ReportInk}" />
+    <Setter Property="FontFamily" Value="{StaticResource ReportFont}" />
+    <Setter Property="FontSize" Value="14" />
+  </Style>
+
+  <Style Selector="Border.report-card">
+    <Setter Property="Background" Value="{DynamicResource ReportSurface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ReportBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="13" />
+    <Setter Property="Padding" Value="20" />
+  </Style>
+
+  <Style Selector="Border.report-icon">
+    <Setter Property="Background" Value="{DynamicResource ReportBlueWash}" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Width" Value="44" />
+    <Setter Property="Height" Value="44" />
+  </Style>
+
+  <Style Selector="Border.report-icon PathIcon">
+    <Setter Property="Foreground" Value="{DynamicResource ReportBlue}" />
+    <Setter Property="Width" Value="21" />
+    <Setter Property="Height" Value="21" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="TextBlock.page-title">
+    <Setter Property="FontSize" Value="30" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <Style Selector="TextBlock.card-title">
+    <Setter Property="FontSize" Value="19" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <Style Selector="TextBlock.supporting">
+    <Setter Property="Foreground" Value="{DynamicResource ReportMuted}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <Style Selector="TextBlock.field-label">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="Button.accent, Button.browse">
+    <Setter Property="MinHeight" Value="38" />
+    <Setter Property="Padding" Value="14,8" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+
+  <Style Selector="Button.browse">
+    <Setter Property="MinWidth" Value="82" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource ReportSurface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ReportBorder}" />
+  </Style>
+
+  <Style Selector="Button.accent:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ReportDisabledSurface}" />
+    <Setter Property="Foreground" Value="{DynamicResource ReportMuted}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+
+  <Style Selector="Button.report-link">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Foreground" Value="{DynamicResource ReportBlue}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Padding" Value="7,4" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+
+  <Style Selector="Button.report-link:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ReportBlueWash}" />
+    <Setter Property="Foreground" Value="{DynamicResource ReportBlue}" />
+  </Style>
+
+  <Style Selector="TextBox.report-input, ComboBox.report-input">
+    <Setter Property="MinHeight" Value="38" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Background" Value="{DynamicResource ReportCanvas}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ReportBorder}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+  </Style>
+
+  <Style Selector="TextBox.report-input, TextBox.report-log">
+    <Setter Property="PlaceholderForeground" Value="{DynamicResource ReportMuted}" />
+  </Style>
+
+  <Style Selector="TextBox.report-log">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Padding" Value="12" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ReportBorder}" />
+    <Setter Property="Background" Value="{DynamicResource ReportCanvas}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="AcceptsReturn" Value="True" />
+    <Setter Property="IsReadOnly" Value="True" />
+    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+  </Style>
+
+  <Style Selector="TabItem">
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Padding" Value="14,10" />
+  </Style>
+</Styles>

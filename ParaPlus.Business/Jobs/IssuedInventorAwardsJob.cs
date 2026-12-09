@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using System.Text;
 using ParaPlus.Business.FileProcessing;
 using ParaPlus.Business.Helper;
@@ -12,10 +11,6 @@ namespace ParaPlus.Business.Jobs
 		IFileProcessor<InventorAddress> inventorAddressFileProcessor,
 		Action<string>? reportAction = null) : IJob
     {
-        private IEnumerable<MasterInventor>? _masterInventors;
-        private IEnumerable<QuarterlyInventor>? _quarterlyInventors;
-		private IEnumerable<InventorAddress>? _inventorAddresses;
-
 		private readonly IFileProcessor<QuarterlyInventor> _quarterlyIssuedAwardsFileProcessor = quarterlyIssuedAwardsFileProcessor;
 		private readonly IFileProcessor<MasterInventor> _masterFileProcessor = masterFileProcessor;
 		private readonly IFileProcessor<InventorAddress> _inventorAddressFileProcessor = inventorAddressFileProcessor;
@@ -26,11 +21,6 @@ namespace ParaPlus.Business.Jobs
 		private string _masterFilePath = @"";
 		private string _inventorAddressFilePath = @"";
         private string _outputFolder = @"";
-		private string _quarterlyOutputPath = @"";
-		private string _quarterlyChineseInventorOutputPath = @"";
-		private string _masterOutputPath = @"";
-		private string _vendorDomesticOutputPath = @"";
-		private string _vendorInternationalOutputPath = @"";
 
 		public string QuarterlyFilePath
 		{
@@ -105,30 +95,26 @@ namespace ParaPlus.Business.Jobs
 					return;
 				}
 
-				_quarterlyOutputPath = Path.Combine(value, OutputFiles.QuarterlyIssuedAwardsOutputFile);
-				_quarterlyChineseInventorOutputPath = Path.Combine(value, OutputFiles.QuarterlyChineseAwardIssuedAwardsOutputFile);
-				_masterOutputPath = Path.Combine(value, OutputFiles.MasterInventorWardsOutputFile);
-				_vendorDomesticOutputPath = Path.Combine(value, OutputFiles.VendorDomesticOutputFile);
-				_vendorInternationalOutputPath = Path.Combine(value, OutputFiles.VendorInternationalOutputFile);
 				_outputFolder = value;
 			}
 		}
 
 		public void ExecuteJob()
         {
-            _masterInventors = ParseMasterIssuedList();
-            _quarterlyInventors = ParseQuarterlyIssuedList();
-			_inventorAddresses = ParseInventorAddressList();
+            var masterInventors = ParseMasterIssuedList().ToList();
+            var quarterlyInventors = ParseQuarterlyIssuedList().ToList();
+			var inventorAddresses = ParseInventorAddressList().ToList();
 
-			_reporter($"Total Master Inventors: {_masterInventors.Count()}");
-            _masterInventors = ProcessInventorIssuedAwardReports(_masterInventors, _quarterlyInventors);
-			_reporter($"Total Master Inventors: {_masterInventors.Count()}");
+			_reporter($"Total Master Inventors: {masterInventors.Count}");
+            ProcessInventorIssuedAwardReports(masterInventors, quarterlyInventors);
+			_reporter($"Total Master Inventors: {masterInventors.Count}");
 
-            WriteQuarterlyOutputFile(_quarterlyInventors);
-			WriteChineseInventorOutputFile(_quarterlyInventors);
-			WriteMasterOutputFile(_masterInventors);
-			WriteDomesticVendorInventorAwardFile(_quarterlyInventors, _inventorAddresses);
-			WriteInternationalVendorInventorAwardFile(_quarterlyInventors, _inventorAddresses);
+			AwardsExport.Write(_outputFolder,
+				(OutputFiles.QuarterlyIssuedAwardsOutputFile, path => WriteQuarterlyOutputFile(path, quarterlyInventors)),
+				(OutputFiles.QuarterlyChineseAwardIssuedAwardsOutputFile, path => WriteChineseInventorOutputFile(path, quarterlyInventors)),
+				(OutputFiles.MasterInventorWardsOutputFile, path => WriteMasterOutputFile(path, masterInventors)),
+				(OutputFiles.VendorDomesticOutputFile, path => WriteDomesticVendorInventorAwardFile(path, quarterlyInventors, inventorAddresses)),
+				(OutputFiles.VendorInternationalOutputFile, path => WriteInternationalVendorInventorAwardFile(path, quarterlyInventors, inventorAddresses)));
 		}
 
         private IEnumerable<MasterInventor> ParseMasterIssuedList()
@@ -156,24 +142,17 @@ namespace ParaPlus.Business.Jobs
 			return inventorAddresses;
 		}
 
-        private IEnumerable<MasterInventor> ProcessInventorIssuedAwardReports(IEnumerable<MasterInventor> masterInventors, IEnumerable<QuarterlyInventor> quarterlyInventors)
+        private void ProcessInventorIssuedAwardReports(List<MasterInventor> masterInventors, IEnumerable<QuarterlyInventor> quarterlyInventors)
         {
             _reporter("Processing inventor issued awards reports...");
 
 			foreach (var quarterlyInventor in quarterlyInventors)
             {
-                var masterInventor = masterInventors.FirstOrDefault(i => i.EmployeeID == quarterlyInventor.EmployeeId);
+                var masterInventor = string.IsNullOrWhiteSpace(quarterlyInventor.EmployeeId)
+                    ? null
+                    : masterInventors.FirstOrDefault(i => i.EmployeeID == quarterlyInventor.EmployeeId);
 
-                if (masterInventor != null)
-                {
-                    foreach (var cube in quarterlyInventor.Cubes)
-                    {
-                        masterInventor.NewCubes.Add(cube.Key, cube.Value);
-                    }
-                    
-                    quarterlyInventor.NewPlaqueCount = masterInventor.NewPlaqueCount;
-                }
-                else
+                if (masterInventor is null)
                 {
 					_reporter($"Inventor Not Found {quarterlyInventor.Name}, Employee ID: {quarterlyInventor.EmployeeId}");
 
@@ -181,31 +160,30 @@ namespace ParaPlus.Business.Jobs
 						{ "Inventors", quarterlyInventor.Name }, 
 						{ "Employee ID", quarterlyInventor.EmployeeId } });
 
-                    foreach (var cube in quarterlyInventor.Cubes)
-                    {
-                        masterInventor.NewCubes.Add(cube.Key, cube.Value);
-                    }
-
-                    quarterlyInventor.NewPlaqueCount = masterInventor.NewPlaqueCount;
-                    
 					_reporter($"Adding new Master Inventor: {masterInventor.Name}, Employee ID: {masterInventor.EmployeeID}");
-                    masterInventors = masterInventors.Append(masterInventor);
-					_reporter($"Total Master Inventors: {masterInventors.Count()}");
+                    masterInventors.Add(masterInventor);
+					_reporter($"Total Master Inventors: {masterInventors.Count}");
                 }
+
+                foreach (var cube in quarterlyInventor.Cubes)
+                {
+                    masterInventor.NewCubes.Add(cube.Key, cube.Value);
+                }
+
+                quarterlyInventor.NewPlaqueCount = masterInventor.NewPlaqueCount;
             }
 
             _reporter("Inventor issued awards reports processing complete.");
-			return masterInventors;
 		}
 
-        private void WriteQuarterlyOutputFile(IEnumerable<QuarterlyInventor> quarterlyInventors)
+        private void WriteQuarterlyOutputFile(string outputPath, IEnumerable<QuarterlyInventor> quarterlyInventors)
         {
             _reporter("Writing quarterly output file...");
 
-			using StreamWriter writer = new(_quarterlyOutputPath);
+			using StreamWriter writer = new(outputPath);
             writer.WriteLine($"{quarterlyInventors.Sum(i=>i.NewPlaqueCount)} Bases and {quarterlyInventors.Sum(i=>i.CurrentAwardCount)} Cubes needed");
 
-            int maxCubes = quarterlyInventors.Max(i => i.CurrentAwardCount);
+            int maxCubes = quarterlyInventors.Select(i => i.CurrentAwardCount).DefaultIfEmpty().Max();
 
             foreach (var inventor in quarterlyInventors)
             {
@@ -228,15 +206,15 @@ namespace ParaPlus.Business.Jobs
             _reporter("Quarterly output file writing complete.");
 		}
 
-		private void WriteChineseInventorOutputFile(IEnumerable<QuarterlyInventor> quarterlyInventors)
+		private void WriteChineseInventorOutputFile(string outputPath, IEnumerable<QuarterlyInventor> quarterlyInventors)
 		{
 			_reporter("Writing quarterly chinese inventor output file...");
 
-			using StreamWriter writer = new(_quarterlyChineseInventorOutputPath);
+			using StreamWriter writer = new(outputPath);
 			StringBuilder header = new("Inventor Name,Office Location,Office Address,Phone Number,Email Address,Base Needed");
 			var chineseInventors = quarterlyInventors.Where(i => i.OfficeLocation.Contains("(CHN)"));
 
-			int maxCubes = chineseInventors.Max(i => i.CurrentAwardCount);
+			int maxCubes = chineseInventors.Select(i => i.CurrentAwardCount).DefaultIfEmpty().Max();
 
 			for (int i = 0; i < maxCubes; i++)
 			{
@@ -266,17 +244,15 @@ namespace ParaPlus.Business.Jobs
 			_reporter("Quarterly chinese inventor output file writing complete.");
 		}
 
-		private void WriteMasterOutputFile(IEnumerable<MasterInventor> masterInventors)
+		private void WriteMasterOutputFile(string outputPath, IEnumerable<MasterInventor> masterInventors)
         {
             _reporter("Writing master output file...");
 
-			using StreamWriter writer = new(_masterOutputPath);
+			using StreamWriter writer = new(outputPath);
 
-            int maxCubes = masterInventors.Max(i => i.CurrentAwardCount + i.NewAwardCount);
-
-            StringBuilder header = new("Inventors,Employee ID,Plaques,");
-            header.Append(string.Join(',', Enumerable.Range(1, maxCubes).Select(i => $"Cube {i}")));
-            writer.WriteLine(header.ToString());
+            int maxCubes = masterInventors.Select(i => i.CurrentAwardCount + i.NewAwardCount).DefaultIfEmpty().Max();
+            var headers = new[] { "Inventors", "Employee ID", "Plaques" };
+            writer.WriteLine(string.Join(',', headers.Concat(Enumerable.Range(1, maxCubes).Select(i => $"Cube {i}"))));
 
             foreach (var inventor in masterInventors.OrderBy(i => i.Name))
             {
@@ -303,18 +279,18 @@ namespace ParaPlus.Business.Jobs
             _reporter("Master output file writing complete.");
 		}
 
-		private void WriteDomesticVendorInventorAwardFile(IEnumerable<QuarterlyInventor> quarterlyInventors, IEnumerable<InventorAddress> inventorAddresses)
+		private void WriteDomesticVendorInventorAwardFile(string outputPath, IEnumerable<QuarterlyInventor> quarterlyInventors, IEnumerable<InventorAddress> inventorAddresses)
 		{
 			_reporter("Writing vendor domestic inventor award file...");
 
-			using StreamWriter writer = new(_vendorDomesticOutputPath);
+			using StreamWriter writer = new(outputPath);
 			writer.WriteLine("Name,Address Line 1,Address Line 2,City,State,Zip,Country,Patent Number,Plaque,Cube");
 
 			var domesticInventors = quarterlyInventors.Where(qi => !qi.OfficeLocation.Contains("CHN"));
 
 			foreach (var quarterlyInventor in domesticInventors.Where(qi => qi.Cubes.Any()))
 			{
-				var inventorAddress = inventorAddresses.FirstOrDefault(a => a.EmployeeId == quarterlyInventor.EmployeeId);
+				var inventorAddress = FindInventorAddress(quarterlyInventor, inventorAddresses);
 
 				if (inventorAddress != null 
 					&& inventorAddress.Country.Equals("United States", StringComparison.OrdinalIgnoreCase	))
@@ -360,18 +336,18 @@ namespace ParaPlus.Business.Jobs
 			_reporter("Vendor domestic inventor award file writing complete.");
 		}
 
-		private void WriteInternationalVendorInventorAwardFile(IEnumerable<QuarterlyInventor> quarterlyInventors, IEnumerable<InventorAddress> inventorAddresses)
+		private void WriteInternationalVendorInventorAwardFile(string outputPath, IEnumerable<QuarterlyInventor> quarterlyInventors, IEnumerable<InventorAddress> inventorAddresses)
 		{
 			_reporter("Writing vendor international inventor award file...");
 
-			using StreamWriter writer = new(_vendorInternationalOutputPath);
+			using StreamWriter writer = new(outputPath);
 			writer.WriteLine("Name,Address Line 1,Address Line 2,City,State,Zip,Country,Patent Number,Plaque,Cube,Phone,Email");
 
 			var inventors = quarterlyInventors.Where(qi => !qi.OfficeLocation.Contains("CHN"));
 
 			foreach (var quarterlyInventor in inventors.Where(qi => qi.Cubes.Any()))
 			{
-				var inventorAddress = inventorAddresses.FirstOrDefault(a => a.EmployeeId == quarterlyInventor.EmployeeId);
+				var inventorAddress = FindInventorAddress(quarterlyInventor, inventorAddresses);
 
 				if (inventorAddress != null
 					&& !inventorAddress.Country.Equals("United States", StringComparison.OrdinalIgnoreCase))
@@ -417,6 +393,13 @@ namespace ParaPlus.Business.Jobs
 			}
 
 			_reporter("Vendor international inventor award file writing complete.");
+		}
+
+		private static InventorAddress? FindInventorAddress(QuarterlyInventor inventor, IEnumerable<InventorAddress> inventorAddresses)
+		{
+			return string.IsNullOrWhiteSpace(inventor.EmployeeId)
+				? null
+				: inventorAddresses.FirstOrDefault(address => address.EmployeeId == inventor.EmployeeId);
 		}
 	}
 }

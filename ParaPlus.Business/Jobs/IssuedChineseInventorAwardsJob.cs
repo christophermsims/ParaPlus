@@ -11,14 +11,12 @@ namespace ParaPlus.Business.Jobs
 		IFileProcessor<ChineseInventor> chineseInventorFileProcessor,
 		Action<string>? reportAction = null) : IJob
 	{
-		IEnumerable<ChineseInventor>? _chineseInventors;
 		private readonly IFileProcessor<ChineseInventor> _chineseInventorFileProcessor = chineseInventorFileProcessor;
 
 		private readonly Action<string> _reporter = reportAction ?? Console.WriteLine;
 
 		private string _chineseInventorFile = @"";
 		private string _outputFolder = @"";
-		private string _chineseInventorOutputPath = @"";
 
 		public string ChineseInventorFile
 		{
@@ -55,14 +53,15 @@ namespace ParaPlus.Business.Jobs
 					return;
 				}
 
-				_chineseInventorOutputPath = Path.Combine(value, OutputFiles.VendorChineseOutputFile);
+				_outputFolder = value;
 			}
 		}
 
 		public void ExecuteJob()
 		{
-			_chineseInventors = ParseChineseInventorList();
-			WriteChineseInventorOutputFile(_chineseInventors);
+			var chineseInventors = ParseChineseInventorList();
+			AwardsExport.Write(_outputFolder,
+				(OutputFiles.VendorChineseOutputFile, path => WriteChineseInventorOutputFile(path, chineseInventors)));
 		}
 
 		private IEnumerable<ChineseInventor> ParseChineseInventorList()
@@ -74,11 +73,11 @@ namespace ParaPlus.Business.Jobs
 			return chineseInventors;
 		}
 		
-		private void WriteChineseInventorOutputFile(IEnumerable<ChineseInventor> chineseInventors)
+		private void WriteChineseInventorOutputFile(string outputPath, IEnumerable<ChineseInventor> chineseInventors)
 		{
 			_reporter("Writing vendor Chinese inventor award file...");
 
-			using StreamWriter writer = new(_chineseInventorOutputPath);
+			using StreamWriter writer = new(outputPath);
 			writer.WriteLine("Name,Address Line 1,Address Line 2,City,State,Zip,Country,Patent Number,Plaque,Cube,Phone,Email");
 
 			foreach (var inventor in chineseInventors)

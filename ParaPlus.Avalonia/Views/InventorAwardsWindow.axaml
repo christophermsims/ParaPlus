@@ -1,70 +1,138 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="using:ParaPlus.Avalonia.ViewModels"
-        mc:Ignorable="d" Width="800" Height="600"
         x:Class="ParaPlus.Avalonia.Views.InventorAwardsWindow"
         x:DataType="vm:InventorAwardsViewModel"
+        Width="960" Height="680" MinWidth="750" MinHeight="510"
         Title="Inventor Awards">
-  <DockPanel Margin="10">
-    <TabControl DockPanel.Dock="Top">
-      <TabItem Header="Inventor Awards">
-        <StackPanel IsEnabled="{Binding !IsProcessing}">
-          <StackPanel Orientation="Horizontal" Spacing="15" Margin="10,10,10,0">
-            <Button Classes="Link" Content="Quarterly Issued Awards Report" Click="OpenQuarterlyIssuedAwardsLink_Click" />
-            <Button Classes="Link" Content="Master Awards File" Click="OpenMasterAwardsLink_Click" />
-          </StackPanel>
+  <Grid Margin="28,24,28,18" RowDefinitions="Auto,*,Auto" RowSpacing="14">
+    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+      <Border Classes="report-icon" VerticalAlignment="Top">
+        <PathIcon Data="{StaticResource ReportAwardIcon}" />
+      </Border>
+      <StackPanel Grid.Column="1" Spacing="4">
+        <TextBlock Classes="page-title" Text="Inventor awards" />
+        <TextBlock Classes="supporting" Text="Prepare quarterly awards and vendor CSV exports." />
+      </StackPanel>
+    </Grid>
 
-          <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*" ColumnDefinitions="Auto,*,Auto" Margin="10">
-          <!-- QuarterlyIssuedAwardsFile -->
-          <Label Grid.Row="0" Grid.Column="0" VerticalAlignment="Center">Quarterly Issued Awards File:</Label>
-          <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding QuarterlyIssuedAwardsFile, UpdateSourceTrigger=PropertyChanged}" Margin="5" />
-          <Button Grid.Row="0" Grid.Column="2" Content="..." Click="SelectQuarterlyIssuedAwardsFile_Click" />
-
-          <!-- MasterFile -->
-          <Label Grid.Row="1" Grid.Column="0" VerticalAlignment="Center">Master File:</Label>
-          <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding MasterFile, UpdateSourceTrigger=PropertyChanged}" Margin="5" />
-          <Button Grid.Row="1" Grid.Column="2" Content="..." Click="SelectMasterFile_Click" />
-
-          <!-- InventorAddressFile -->
-          <Label Grid.Row="2" Grid.Column="0" VerticalAlignment="Center">Inventor Address File:</Label>
-          <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding InventorAddressFile, UpdateSourceTrigger=PropertyChanged}" Margin="5" />
-          <Button Grid.Row="2" Grid.Column="2" Content="..." Click="SelectInventorAddressFile_Click" />
-
-          <!-- OutputFolder -->
-          <Label Grid.Row="3" Grid.Column="0" VerticalAlignment="Center">Output Folder:</Label>
-          <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding OutputFolder, UpdateSourceTrigger=PropertyChanged}" Margin="5" />
-          <Button Grid.Row="3" Grid.Column="2" Content="..." Click="SelectOutputFolder_Click" />
-
-          <!-- Process Button -->
-          <Button Grid.Row="4" Grid.Column="1" Content="Process Awards" Command="{Binding ProcessAwardsCommand}"
-                  HorizontalAlignment="Center" Margin="10" />
+    <Grid Grid.Row="1" ColumnDefinitions="1.7*,*" ColumnSpacing="14">
+      <TabControl>
+        <TabItem Header="Quarterly awards">
+          <Grid Margin="0,12,0,0" RowDefinitions="*,Auto" RowSpacing="12">
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+              <Border Classes="report-card" VerticalAlignment="Top" Margin="0,0,8,0"
+                      IsEnabled="{Binding !IsProcessing}">
+                <StackPanel Spacing="12">
+                  <TextBlock Classes="card-title" Text="Awards reports and output" />
+                  <StackPanel Spacing="4">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Classes="field-label" Text="Quarterly issued awards" />
+                      <Button Grid.Column="1" Classes="report-link" Content="Open awards report"
+                              Click="OpenQuarterlyIssuedAwardsLink_Click" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <TextBox Classes="report-input" PlaceholderText="No CSV selected"
+                               AutomationProperties.Name="Quarterly issued awards CSV"
+                               Text="{Binding QuarterlyIssuedAwardsFile, UpdateSourceTrigger=PropertyChanged}" />
+                      <Button Grid.Column="1" Classes="browse" Content="Browse"
+                              AutomationProperties.Name="Browse for the quarterly issued awards file"
+                              Click="SelectQuarterlyIssuedAwardsFile_Click" />
+                    </Grid>
+                  </StackPanel>
+                  <StackPanel Spacing="4">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Classes="field-label" Text="Master awards file" />
+                      <Button Grid.Column="1" Classes="report-link" Content="Open master file"
+                              Click="OpenMasterAwardsLink_Click" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <TextBox Classes="report-input" PlaceholderText="No CSV selected"
+                               AutomationProperties.Name="Master awards CSV"
+                               Text="{Binding MasterFile, UpdateSourceTrigger=PropertyChanged}" />
+                      <Button Grid.Column="1" Classes="browse" Content="Browse"
+                              AutomationProperties.Name="Browse for the master awards file"
+                              Click="SelectMasterFile_Click" />
+                    </Grid>
+                  </StackPanel>
+                  <StackPanel Spacing="7">
+                    <TextBlock Classes="field-label" Text="Inventor address file" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <TextBox Classes="report-input" PlaceholderText="No CSV selected"
+                               AutomationProperties.Name="Inventor address CSV"
+                               Text="{Binding InventorAddressFile, UpdateSourceTrigger=PropertyChanged}" />
+                      <Button Grid.Column="1" Classes="browse" Content="Browse"
+                              AutomationProperties.Name="Browse for the inventor address file"
+                              Click="SelectInventorAddressFile_Click" />
+                    </Grid>
+                  </StackPanel>
+                  <StackPanel Spacing="7">
+                    <TextBlock Classes="field-label" Text="Output folder" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <TextBox Classes="report-input" PlaceholderText="No folder selected"
+                               AutomationProperties.Name="Awards output folder"
+                               Text="{Binding OutputFolder, UpdateSourceTrigger=PropertyChanged}" />
+                      <Button Grid.Column="1" Classes="browse" Content="Browse"
+                              AutomationProperties.Name="Browse for the awards output folder"
+                              Click="SelectOutputFolder_Click" />
+                    </Grid>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+            </ScrollViewer>
+            <Button Grid.Row="1" Classes="accent" HorizontalAlignment="Right" Content="Process awards"
+                    Command="{Binding ProcessAwardsCommand}" />
           </Grid>
-        </StackPanel>
-      </TabItem>
-      <TabItem Header="Chinese Inventor Awards">
-        <Grid RowDefinitions="Auto,Auto,Auto,*" ColumnDefinitions="Auto,*,Auto" Margin="10"
-              IsEnabled="{Binding !IsProcessing}">
-          <!-- ChineseInventorFile -->
-          <Label Grid.Row="0" Grid.Column="0" VerticalAlignment="Center">Chinese Inventor File:</Label>
-          <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding ChineseInventorFile, UpdateSourceTrigger=PropertyChanged}" Margin="5" />
-          <Button Grid.Row="0" Grid.Column="2" Content="..." Click="SelectChineseInventorFile_Click" />
+        </TabItem>
 
-          <!-- ChineseOutputFolder -->
-          <Label Grid.Row="1" Grid.Column="0" VerticalAlignment="Center">Chinese Output Folder:</Label>
-          <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding ChineseOutputFolder, UpdateSourceTrigger=PropertyChanged}" Margin="5" />
-          <Button Grid.Row="1" Grid.Column="2" Content="..." Click="SelectChineseOutputFolder_Click" />
+        <TabItem Header="China-based awards">
+          <Grid Margin="0,12,0,0" RowDefinitions="*,Auto" RowSpacing="12">
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+              <Border Classes="report-card" VerticalAlignment="Top" Margin="0,0,8,0"
+                      IsEnabled="{Binding !IsProcessing}">
+                <StackPanel Spacing="14">
+                  <TextBlock Classes="card-title" Text="China vendor export" />
+                  <StackPanel Spacing="7">
+                    <TextBlock Classes="field-label" Text="China inventor awards file" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <TextBox Classes="report-input" PlaceholderText="No CSV selected"
+                               AutomationProperties.Name="China inventor awards CSV"
+                               Text="{Binding ChineseInventorFile, UpdateSourceTrigger=PropertyChanged}" />
+                      <Button Grid.Column="1" Classes="browse" Content="Browse"
+                              AutomationProperties.Name="Browse for the China inventor awards file"
+                              Click="SelectChineseInventorFile_Click" />
+                    </Grid>
+                  </StackPanel>
+                  <StackPanel Spacing="7">
+                    <TextBlock Classes="field-label" Text="Output folder" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <TextBox Classes="report-input" PlaceholderText="No folder selected"
+                               AutomationProperties.Name="China vendor output folder"
+                               Text="{Binding ChineseOutputFolder, UpdateSourceTrigger=PropertyChanged}" />
+                      <Button Grid.Column="1" Classes="browse" Content="Browse"
+                              AutomationProperties.Name="Browse for the China vendor output folder"
+                              Click="SelectChineseOutputFolder_Click" />
+                    </Grid>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+            </ScrollViewer>
+            <Button Grid.Row="1" Classes="accent" HorizontalAlignment="Right" Content="Process China-based awards"
+                    Command="{Binding ProcessChineseAwardsCommand}" />
+          </Grid>
+        </TabItem>
+      </TabControl>
 
-          <!-- Process Button -->
-          <Button Grid.Row="2" Grid.Column="1" Content="Process Chinese Awards" Command="{Binding ProcessChineseAwardsCommand}"
-                  HorizontalAlignment="Center" Margin="10" />
+      <Border Grid.Column="1" Classes="report-card">
+        <Grid RowDefinitions="Auto,*" RowSpacing="12">
+          <TextBlock Classes="card-title" Text="Activity" />
+          <TextBox Grid.Row="1" Classes="report-log" AutomationProperties.Name="Awards activity"
+                   PlaceholderText="Processing messages will appear here." Text="{Binding Logs}" />
         </Grid>
-      </TabItem>
-    </TabControl>
+      </Border>
+    </Grid>
 
-    <ProgressBar IsIndeterminate="{Binding IsProcessing}" DockPanel.Dock="Bottom" Margin="0,5,0,0" />
-    <TextBox Text="{Binding Logs}" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True"
-             ScrollViewer.VerticalScrollBarVisibility="Auto" Margin="0,10,0,0" />
-  </DockPanel>
+    <ProgressBar Grid.Row="2" Height="5" IsIndeterminate="{Binding IsProcessing}"
+                 IsVisible="{Binding IsProcessing}" AutomationProperties.Name="Awards processing in progress" />
+  </Grid>
 </Window>

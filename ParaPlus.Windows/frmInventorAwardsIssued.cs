@@ -10,6 +10,8 @@ namespace ParaPlus.Windows
 		public frmInventorAwardsIssued()
 		{
 			InitializeComponent();
+			Icon = Program.AppIcon;
+			ReportTheme.Apply(this, btnProcessAwards, btnProcessChineseAwards);
 		}
 
 		private void btnSelectQuarterlyIssuedAwardFile_Click(object sender, EventArgs e)

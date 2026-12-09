@@ -1,95 +1,131 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="using:ParaPlus.Avalonia.ViewModels"
-        mc:Ignorable="d" Width="950" Height="615"
         x:Class="ParaPlus.Avalonia.Views.QuarterlyOnePagersWindow"
         x:DataType="vm:QuarterlyOnePagersViewModel"
-        Title="Generate Quarterly One Pager Presentation">
-  <TabControl>
-    <TabItem Header="Settings">
-      <ScrollViewer>
-        <StackPanel Margin="10" Spacing="15" IsEnabled="{Binding !IsProcessing}">
+        Width="960" Height="685" MinWidth="760" MinHeight="520"
+        Title="Quarterly One-Pagers">
+  <Grid Margin="28,24,28,18" RowDefinitions="Auto,*,Auto" RowSpacing="14">
+    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+      <Border Classes="report-icon" VerticalAlignment="Top">
+        <PathIcon Data="{StaticResource ReportDocumentIcon}" />
+      </Border>
+      <StackPanel Grid.Column="1" Spacing="4">
+        <TextBlock Classes="page-title" Text="Quarterly one-pagers" />
+        <TextBlock Classes="supporting" Text="Build a PowerPoint from filing, issuance, and one-pager reports." />
+      </StackPanel>
+    </Grid>
 
-          <!-- Fiscal Quarters -->
-          <Grid ColumnDefinitions="*,*" ColumnSpacing="15">
-            <GroupBox Grid.Column="0" Header="Starting Fiscal Quarter">
-              <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="10">
-                <Label Grid.Row="0" Grid.Column="0">Fiscal Year</Label>
-                <Label Grid.Row="0" Grid.Column="1">Fiscal Quarter</Label>
-                <ComboBox Grid.Row="1" Grid.Column="0" ItemsSource="{Binding FiscalYears}" SelectedItem="{Binding StartFiscalYear}" />
-                <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding FiscalQuarters}" SelectedItem="{Binding StartFiscalQuarter}" />
-              </Grid>
-            </GroupBox>
-            <GroupBox Grid.Column="1" Header="Ending Fiscal Quarter">
-              <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="10">
-                <Label Grid.Row="0" Grid.Column="0">Fiscal Year</Label>
-                <Label Grid.Row="0" Grid.Column="1">Fiscal Quarter</Label>
-                <ComboBox Grid.Row="1" Grid.Column="0" ItemsSource="{Binding FiscalYears}" SelectedItem="{Binding EndFiscalYear}" />
-                <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding FiscalQuarters}" SelectedItem="{Binding EndFiscalQuarter}" />
-              </Grid>
-            </GroupBox>
-          </Grid>
-
-          <!-- Cumulative Chart -->
-          <GroupBox Header="Cumulative Chart">
-            <StackPanel Spacing="10" Margin="10">
-              <StackPanel Spacing="5">
-                <StackPanel Orientation="Horizontal" Spacing="10">
-                  <Label>Quarterly Patent Filings Report</Label>
-                  <Button Classes="Link" Content="!Original Patent Filings" Command="{Binding OpenLinkCommand}" CommandParameter="{Binding PatentFilingsLink}" />
+    <TabControl Grid.Row="1">
+      <TabItem Header="Settings">
+        <Grid RowDefinitions="*,Auto" RowSpacing="12" Margin="0,12,0,0">
+          <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <Grid Margin="0,0,8,0" ColumnDefinitions="255,*" ColumnSpacing="14"
+                  IsEnabled="{Binding !IsProcessing}">
+              <Border Classes="report-card" VerticalAlignment="Top">
+                <StackPanel Spacing="16">
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="card-title" Text="Fiscal range" />
+                    <TextBlock Classes="supporting" Text="Choose the range for the portfolio chart." />
+                  </StackPanel>
+                  <StackPanel Spacing="7">
+                    <TextBlock Classes="field-label" Text="Starting fiscal quarter" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                      <ComboBox Classes="report-input" AutomationProperties.Name="Starting fiscal year"
+                                ItemsSource="{Binding FiscalYears}" SelectedItem="{Binding StartFiscalYear}" />
+                      <ComboBox Grid.Column="1" Classes="report-input" AutomationProperties.Name="Starting fiscal quarter"
+                                ItemsSource="{Binding FiscalQuarters}" SelectedItem="{Binding StartFiscalQuarter}" />
+                    </Grid>
+                  </StackPanel>
+                  <StackPanel Spacing="7">
+                    <TextBlock Classes="field-label" Text="Ending fiscal quarter" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                      <ComboBox Classes="report-input" AutomationProperties.Name="Ending fiscal year"
+                                ItemsSource="{Binding FiscalYears}" SelectedItem="{Binding EndFiscalYear}" />
+                      <ComboBox Grid.Column="1" Classes="report-input" AutomationProperties.Name="Ending fiscal quarter"
+                                ItemsSource="{Binding FiscalQuarters}" SelectedItem="{Binding EndFiscalQuarter}" />
+                    </Grid>
+                  </StackPanel>
                 </StackPanel>
-                <Grid ColumnDefinitions="*,Auto">
-                  <TextBox Grid.Column="0" Text="{Binding QuarterlyPatentFilings, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="True" />
-                  <Button Grid.Column="1" Content="Select" Click="SelectQuarterlyPatentFilings_Click" Margin="5,0,0,0" />
-                </Grid>
-              </StackPanel>
-              <StackPanel Spacing="5">
-                <StackPanel Orientation="Horizontal" Spacing="10">
-                  <Label>Quarterly Patent Issuances Report</Label>
-                  <Button Classes="Link" Content="!Original Issued Patents" Command="{Binding OpenLinkCommand}" CommandParameter="{Binding IssuedPatentsLink}" />
+              </Border>
+
+              <Border Grid.Column="1" Classes="report-card" VerticalAlignment="Top">
+                <StackPanel Spacing="12">
+                  <TextBlock Classes="card-title" Text="Reports and output" />
+                  <StackPanel Spacing="4">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Classes="field-label" Text="Quarterly patent filings" />
+                      <Button Grid.Column="1" Classes="report-link" Content="Open filings report"
+                              Command="{Binding OpenLinkCommand}" CommandParameter="{Binding PatentFilingsLink}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <TextBox Classes="report-input" PlaceholderText="No CSV selected" IsReadOnly="True"
+                               AutomationProperties.Name="Quarterly patent filings CSV"
+                               Text="{Binding QuarterlyPatentFilings, UpdateSourceTrigger=PropertyChanged}" />
+                      <Button Grid.Column="1" Classes="browse" Content="Browse"
+                              AutomationProperties.Name="Browse for quarterly patent filings"
+                              Click="SelectQuarterlyPatentFilings_Click" />
+                    </Grid>
+                  </StackPanel>
+                  <StackPanel Spacing="4">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Classes="field-label" Text="Quarterly patent issuances" />
+                      <Button Grid.Column="1" Classes="report-link" Content="Open issuances report"
+                              Command="{Binding OpenLinkCommand}" CommandParameter="{Binding IssuedPatentsLink}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <TextBox Classes="report-input" PlaceholderText="No CSV selected" IsReadOnly="True"
+                               AutomationProperties.Name="Quarterly patent issuances CSV"
+                               Text="{Binding QuarterlyPatentsIssued, UpdateSourceTrigger=PropertyChanged}" />
+                      <Button Grid.Column="1" Classes="browse" Content="Browse"
+                              AutomationProperties.Name="Browse for quarterly patent issuances"
+                              Click="SelectQuarterlyPatentsIssued_Click" />
+                    </Grid>
+                  </StackPanel>
+                  <StackPanel Spacing="4">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Classes="field-label" Text="Filing one-pagers" />
+                      <Button Grid.Column="1" Classes="report-link" Content="Open one-pager report"
+                              Command="{Binding OpenLinkCommand}" CommandParameter="{Binding QuarterlyOnePagersLink}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <TextBox Classes="report-input" PlaceholderText="No CSV selected" IsReadOnly="True"
+                               AutomationProperties.Name="Filing one-pagers CSV"
+                               Text="{Binding QuarterlyOnePagersFile, UpdateSourceTrigger=PropertyChanged}" />
+                      <Button Grid.Column="1" Classes="browse" Content="Browse"
+                              AutomationProperties.Name="Browse for filing one-pagers"
+                              Click="SelectQuarterlyOnePagersFile_Click" />
+                    </Grid>
+                  </StackPanel>
+                  <StackPanel Spacing="7">
+                    <TextBlock Classes="field-label" Text="Output folder" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <TextBox Classes="report-input" PlaceholderText="No folder selected" IsReadOnly="True"
+                               AutomationProperties.Name="Presentation output folder"
+                               Text="{Binding OutputDirectory, UpdateSourceTrigger=PropertyChanged}" />
+                      <Button Grid.Column="1" Classes="browse" Content="Browse"
+                              AutomationProperties.Name="Browse for the presentation output folder"
+                              Click="SelectOutputDirectory_Click" />
+                    </Grid>
+                  </StackPanel>
                 </StackPanel>
-                <Grid ColumnDefinitions="*,Auto">
-                  <TextBox Grid.Column="0" Text="{Binding QuarterlyPatentsIssued, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="True" />
-                  <Button Grid.Column="1" Content="Select" Click="SelectQuarterlyPatentsIssued_Click" Margin="5,0,0,0" />
-                </Grid>
-              </StackPanel>
-            </StackPanel>
-          </GroupBox>
-
-          <!-- Filings Report -->
-          <StackPanel Spacing="5">
-            <StackPanel Orientation="Horizontal" Spacing="10">
-              <Label>Filings Report (CSV File)</Label>
-              <Button Classes="Link" Content="Quarterly Patent Filings - One Pagers" Command="{Binding OpenLinkCommand}" CommandParameter="{Binding QuarterlyOnePagersLink}" />
-            </StackPanel>
-            <Grid ColumnDefinitions="*,Auto">
-              <TextBox Grid.Column="0" Text="{Binding QuarterlyOnePagersFile, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="True" />
-              <Button Grid.Column="1" Content="Select" Click="SelectQuarterlyOnePagersFile_Click" Margin="5,0,0,0" />
+              </Border>
             </Grid>
-          </StackPanel>
+          </ScrollViewer>
+          <Button Grid.Row="1" Classes="accent" HorizontalAlignment="Right" Content="Generate presentation"
+                  Command="{Binding GeneratePresentationCommand}" />
+        </Grid>
+      </TabItem>
 
-          <!-- Output Folder -->
-          <StackPanel Spacing="5">
-            <Label>Output Folder</Label>
-            <Grid ColumnDefinitions="*,Auto">
-              <TextBox Grid.Column="0" Text="{Binding OutputDirectory, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="True" />
-              <Button Grid.Column="1" Content="Select" Click="SelectOutputDirectory_Click" Margin="5,0,0,0" />
-            </Grid>
-          </StackPanel>
+      <TabItem Header="Activity">
+        <Border Classes="report-card" Margin="0,12,0,0">
+          <TextBox Classes="report-log" AutomationProperties.Name="Presentation activity"
+                   PlaceholderText="Generation messages will appear here." Text="{Binding Logs}" />
+        </Border>
+      </TabItem>
+    </TabControl>
 
-          <!-- Generate Button -->
-          <Button Content="Generate Presentation" Command="{Binding GeneratePresentationCommand}" HorizontalAlignment="Right" Margin="0,10,0,0" />
-        </StackPanel>
-      </ScrollViewer>
-    </TabItem>
-    <TabItem Header="Logs">
-      <DockPanel>
-        <ProgressBar DockPanel.Dock="Bottom" IsIndeterminate="{Binding IsProcessing}" Margin="0,5,0,0" />
-        <TextBox Text="{Binding Logs}" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True"
-                 ScrollViewer.VerticalScrollBarVisibility="Auto" Margin="10" />
-      </DockPanel>
-    </TabItem>
-  </TabControl>
+    <ProgressBar Grid.Row="2" Height="5" IsIndeterminate="{Binding IsProcessing}"
+                 IsVisible="{Binding IsProcessing}" AutomationProperties.Name="Presentation generation in progress" />
+  </Grid>
 </Window>

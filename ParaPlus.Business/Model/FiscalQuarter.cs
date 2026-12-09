@@ -15,18 +15,19 @@ namespace ParaPlus.Business.Model
                 return false;
             }
 
-            var parts = quarterString.Trim().Split(' ');
+            var parts = quarterString.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
             if (parts.Length != 2)
             {
                 return false;
             }
 
-            if (!int.TryParse(parts[0], out var year))
+            string yearText = parts[0].StartsWith("FY", StringComparison.OrdinalIgnoreCase) ? parts[0][2..] : parts[0];
+            if (!int.TryParse(yearText, out var year) || year < 2 || year > 9998)
             {
                 return false;
             }
 
-            if (!parts[1].StartsWith("Q") || !int.TryParse(parts[1].Substring(1), out var quarterNumber))
+            if (!parts[1].StartsWith("Q", StringComparison.OrdinalIgnoreCase) || !int.TryParse(parts[1][1..], out var quarterNumber))
             {
                 return false;
             }

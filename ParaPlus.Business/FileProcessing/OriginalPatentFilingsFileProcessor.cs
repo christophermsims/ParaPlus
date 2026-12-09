@@ -11,7 +11,7 @@ namespace ParaPlus.Business.FileProcessing
         public IEnumerable<OriginalPatentFiling> ProcessFile(string fileToProcess)
         {
             List<OriginalPatentFiling> patentFilings = [];
-            TextFieldParser parser = new(fileToProcess)
+            using TextFieldParser parser = new(fileToProcess)
             {
                 TextFieldType = FieldType.Delimited,
                 Delimiters = [","]

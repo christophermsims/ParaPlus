@@ -10,7 +10,8 @@ namespace ParaPlus.Business.Model
         public IEnumerable<QuarterlyInventor> ProcessFile(string fileToProcess)
         {
             List<QuarterlyInventor> quarterlyInventors = [];
-            TextFieldParser parser = new(fileToProcess)
+            var namesWithoutEmployeeId = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            using TextFieldParser parser = new(fileToProcess)
             {
                 TextFieldType = FieldType.Delimited,
                 Delimiters = [","]
@@ -42,26 +43,26 @@ namespace ParaPlus.Business.Model
                     string inventorEmpId = fieldData.GetValueOrDefault("Party: Contact Unique Employee ID Lookup", string.Empty);
                     string inventorName = fieldData.GetValueOrDefault("Party: Party Name", string.Empty);
 
-                    if (!string.IsNullOrEmpty(inventorEmpId))
+                    if (string.IsNullOrWhiteSpace(inventorEmpId))
                     {
-                        if (quarterlyInventors.Any(i => i.EmployeeId == inventorEmpId))
+                        if (!namesWithoutEmployeeId.Add(inventorName.Trim()))
                         {
-                            var inventor = quarterlyInventors.First(i => i.EmployeeId == inventorEmpId);
-                            inventor.AddCube(fieldData);
+                            throw new InvalidDataException(
+                                $"Multiple quarterly awards rows have the name '{inventorName}' and no employee ID. Supply employee IDs to determine which rows belong to the same inventor.");
                         }
-                        else
-                        {
-                            quarterlyInventors.Add(new QuarterlyInventor(fieldData));
-                        }
+
+                        quarterlyInventors.Add(new QuarterlyInventor(fieldData));
+                        continue;
                     }
-                    else if (quarterlyInventors.Any(i => i.Name == inventorName))
+
+                    var inventor = quarterlyInventors.FirstOrDefault(i => i.EmployeeId == inventorEmpId);
+                    if (inventor is null)
                     {
-                        var inventor = quarterlyInventors.First(i => i.Name == inventorName);
-                        inventor.AddCube(fieldData);
+                        quarterlyInventors.Add(new QuarterlyInventor(fieldData));
                     }
                     else
                     {
-                        quarterlyInventors.Add(new QuarterlyInventor(fieldData));
+                        inventor.AddCube(fieldData);
                     }
                 }
             }

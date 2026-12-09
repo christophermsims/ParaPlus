@@ -123,10 +123,15 @@ namespace ParaPlus.Business.Presentations
                 return;
             }
 
-            string finalOutputFile = BuildOutputFileName(details, _outputFile);
-
             _reporter("Finished parsing Quarterly 1 Pager Report");
 
+            if (QuarterlyPortfolioPresentation.IsPortfolioTemplate(_templateFile))
+            {
+                BuildPortfolioPresentation(details, summaryStartQuarter, summaryEndQuarter);
+                return;
+            }
+
+            string finalOutputFile = BuildOutputFileName(details, _outputFile);
             _reporter("Reading Template File");
 
             var template = new Presentation(_templateFile);
@@ -190,9 +195,11 @@ namespace ParaPlus.Business.Presentations
                 detailSlide.Shape("SubjectMatter_Text").SetFontSize(8);
                 detailSlide.Shape("SubjectMatter_Text").SetFontColor("000000");
 
-                if(!String.IsNullOrEmpty(detail.ContentDownloadUrl)){
-                    string tempImageFile = DownloadImage(detail.ContentDownloadUrl, Path.GetTempFileName() + ".png");
-                    detailSlide.Shape("Image").Picture!.Image!.Update(File.OpenRead(tempImageFile));
+                if (!string.IsNullOrWhiteSpace(detail.ContentDownloadUrl))
+                {
+                    var image = OnePagerImage.Download(detail.ContentDownloadUrl, detail.LAWFIRM_REF);
+                    using var figure = new MemoryStream(image.Png, writable: false);
+                    detailSlide.Shape("Image").Picture!.Image!.Update(figure);
                 }
 
                 quarterlyPresentation.Slides.Add(detailSlide);
@@ -205,6 +212,48 @@ namespace ParaPlus.Business.Presentations
             quarterlyPresentation.Save(finalOutputFile);
 
             _reporter($"Completed. Saved output to: {finalOutputFile}");
+        }
+
+        private void BuildPortfolioPresentation(IReadOnlyList<OnePagerDetails> details, string? summaryStart, string? summaryEnd)
+        {
+            FiscalQuarter? annualStart = ParseOptionalQuarter(summaryStart);
+            FiscalQuarter? annualEnd = ParseOptionalQuarter(summaryEnd);
+            var inputQuarters = details.Select(detail => detail.FilingDateFiscalQuarter)
+                .Where(raw => FiscalQuarter.TryParse(raw, out _))
+                .Select(raw => ParseOptionalQuarter(raw)!.Value)
+                .Distinct()
+                .ToArray();
+
+            if (inputQuarters.Length > 1)
+            {
+                throw new InvalidDataException("The one-pager CSV contains more than one filing quarter. Export a single quarter for the portfolio presentation.");
+            }
+
+            FiscalQuarter reportQuarter = inputQuarters.Length == 1 ? inputQuarters[0]
+                : annualEnd ?? throw new InvalidDataException("The one-pager CSV has no valid filing quarter and no end quarter was supplied.");
+            FiscalQuarter chartEnd = annualEnd ?? reportQuarter;
+            if (annualStart is { } start && start.CompareTo(chartEnd) > 0)
+            {
+                throw new ArgumentException("The summary start quarter must be earlier than or equal to its end quarter.");
+            }
+
+            _reporter("Building annual and quarterly portfolio summaries");
+            var data = new QuarterlyPortfolioData(_filingsSummaryService.ReadPatentData(), _issuanceSummaryService.ReadPatentData(),
+                reportQuarter, annualStart, chartEnd);
+            string output = Path.Combine(_outputFolder, $"FY{reportQuarter.Year} Q{reportQuarter.Quarter} {_outputFile}");
+            QuarterlyPortfolioPresentation.Build(_templateFile, output, details, data, reportQuarter, chartEnd);
+            _reporter($"Completed. Saved output to: {output}");
+        }
+
+        private static FiscalQuarter? ParseOptionalQuarter(string? input)
+        {
+            if (string.IsNullOrWhiteSpace(input))
+            {
+                return null;
+            }
+
+            return FiscalQuarter.TryParse(input, out var quarter) ? quarter
+                : throw new ArgumentException($"Invalid fiscal quarter '{input}'. Expected YYYY Q1–Q4.");
         }
 
         private string BuildOutputFileName(IReadOnlyList<OnePagerDetails> details, string defaultOutputPath)
@@ -396,15 +445,5 @@ namespace ParaPlus.Business.Presentations
             return (0, 0); // Fallback for invalid format
         }
 
-        private string DownloadImage(string imageUrl, string savePath)
-        {
-            _reporter("Downloading image from URL: " + imageUrl);
-            using HttpClient client = new();
-            using Stream webStream = client.GetStreamAsync(imageUrl).Result;
-            _reporter("Saving image to: " + savePath);
-            using FileStream fileStream = new(savePath, FileMode.Create, FileAccess.Write, FileShare.None);
-            webStream.CopyTo(fileStream);
-            return savePath;
-        }
     }
 }

@@ -3,13 +3,18 @@
              x:Class="ParaPlus.Avalonia.App"
              xmlns:local="using:ParaPlus.Avalonia"
              RequestedThemeVariant="Default">
-             <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
 
     <Application.DataTemplates>
         <local:ViewLocator/>
     </Application.DataTemplates>
   
     <Application.Styles>
-        <FluentTheme />
+        <FluentTheme>
+            <FluentTheme.Palettes>
+                <ColorPaletteResources x:Key="Light" Accent="#0B5CFF" />
+                <ColorPaletteResources x:Key="Dark" Accent="#0B5CFF" />
+            </FluentTheme.Palettes>
+        </FluentTheme>
+        <StyleInclude Source="avares://ParaPlus.Avalonia/Styles/ReportTheme.axaml" />
     </Application.Styles>
 </Application>

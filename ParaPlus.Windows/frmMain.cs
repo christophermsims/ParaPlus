@@ -7,6 +7,8 @@ namespace ParaPlus.Windows
 		public frmMain()
 		{
 			InitializeComponent();
+			Icon = Program.AppIcon;
+			ReportTheme.Apply(this);
 		}
 
 		private void quarterlyOnePagersToolStripMenuItem_Click(object sender, EventArgs e)

@@ -10,6 +10,8 @@ namespace ParaPlus.Business.FileProcessing
         protected abstract string GetQuarterValue(T item);
         protected abstract string GetReportTitle();
 
+        public IEnumerable<T> ReadPatentData() => ParsePatentData();
+
         public QuarterlySummaryReport GetQuarterlySummary()
         {
             return GetQuarterlySummary(startQuarter: null, endQuarter: null);

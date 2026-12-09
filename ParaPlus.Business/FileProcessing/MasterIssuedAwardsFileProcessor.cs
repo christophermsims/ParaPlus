@@ -10,7 +10,7 @@ namespace ParaPlus.Business.Model
         public IEnumerable<MasterInventor> ProcessFile(string fileToProcess)
         {
             List<MasterInventor> masterInventors = [];
-            TextFieldParser parser = new(fileToProcess)
+            using TextFieldParser parser = new(fileToProcess)
             {
                 TextFieldType = FieldType.Delimited,
                 Delimiters = [","]
