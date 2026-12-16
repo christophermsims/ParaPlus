@@ -56,7 +56,8 @@ internal static partial class QuarterlyPortfolioPresentation
                 });
 
                 foreach (var group in applications.GroupBy(item => item.Section, StringComparer.OrdinalIgnoreCase)
-                    .OrderByDescending(group => group.Count())
+                    .OrderBy(group => IsNonProductSection(group.Key))
+                    .ThenByDescending(group => data.QuarterlyFilingsByProduct.GetValueOrDefault(group.Key))
                     .ThenBy(group => group.Key, StringComparer.OrdinalIgnoreCase))
                 {
                     var divider = AppendSlide(presentation, slideIds, templateSlides[4], nextSlideId++);
@@ -323,10 +324,13 @@ internal static partial class QuarterlyPortfolioPresentation
 
     private static string SectionName(string product) => product.ToUpperInvariant() switch
     {
-        "PRODUCT AGNOSTIC" or "NEW PRODUCT" => "Product Agnostic/New Product",
+        "PRODUCT AGNOSTIC" or "PRODUCT-AGNOSTIC" or "NEW PRODUCT" or "PRODUCT AGNOSTIC/NEW PRODUCT" => "Product Agnostic/New Product",
         "" => "Uncategorized",
         _ => product
     };
+
+    private static bool IsNonProductSection(string section) => section.ToUpperInvariant() is
+        "PRODUCT AGNOSTIC/NEW PRODUCT" or "NOT IN A PRODUCT" or "NO PRODUCT" or "UNCATEGORIZED";
 
     private static string LeaderSummary(QuarterlyPortfolioData.Leaders leaders) => leaders.Names.Length switch
     {

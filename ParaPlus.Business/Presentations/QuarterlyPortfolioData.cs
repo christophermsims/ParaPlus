@@ -18,6 +18,7 @@ internal sealed class QuarterlyPortfolioData
     public Activity[] Years { get; }
     public Activity[] RecentQuarters { get; }
     public Activity[] Products { get; }
+    public IReadOnlyDictionary<string, int> QuarterlyFilingsByProduct { get; }
     public Leaders TopFilers { get; }
     public Leaders TopIssuers { get; }
     public double? FilingsGrowth { get; }
@@ -64,6 +65,7 @@ internal sealed class QuarterlyPortfolioData
         var quarterFilings = allFilings.Where(row => row.Quarter == reportQuarter).ToArray();
         var quarterIssuances = allIssuances.Where(row => row.Quarter == reportQuarter).ToArray();
         var productFilings = quarterFilings.CountBy(row => row.Product, StringComparer.OrdinalIgnoreCase).ToDictionary(StringComparer.OrdinalIgnoreCase);
+        QuarterlyFilingsByProduct = productFilings;
         var productIssuances = quarterIssuances.CountBy(row => row.Product, StringComparer.OrdinalIgnoreCase).ToDictionary(StringComparer.OrdinalIgnoreCase);
         Products = productFilings.Keys.Union(productIssuances.Keys, StringComparer.OrdinalIgnoreCase)
             .Where(product => product.Length > 0)
